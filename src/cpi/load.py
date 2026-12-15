@@ -55,6 +55,22 @@ def write_parquet(df: DataFrame, path: str) -> None:
     df.write.mode("overwrite").partitionBy("year").parquet(path)
 
 
+ITEM_INDICES_CSV = str(PROJECT_ROOT / "data/raw/itemindices/item-indices-202[34]-*.csv")
+
+ITEM_INDEX_SCHEMA = StructType([
+    StructField("INDEX_DATE", StringType(), True), StructField("ITEM_ID", StringType(), True),
+    StructField("ITEM_DESC", StringType(), True), StructField("INDEX_ALGORITHM", IntegerType(), True),
+    StructField("ITEM_INDEX", DoubleType(), True), StructField("ALL_GM_INDEX", DoubleType(), True),
+    StructField("COICOP_WEIGHT", DoubleType(), True), StructField("ITEM_WEIGHT", DoubleType(), True),
+    StructField("CPIH_COICOP_WEIGHT", DoubleType(), True),
+])
+
+def read_item_indices(spark: SparkSession, path: str) -> DataFrame:
+    """Read published item index CSVs, renaming INDEX_DATE to QUOTE_DATE so join keys match."""
+    return (spark.read.csv(path, schema=ITEM_INDEX_SCHEMA, header=True)
+            .withColumnRenamed("INDEX_DATE", "QUOTE_DATE"))
+
+
 if __name__ == "__main__":
     spark = get_spark()
     quotes = add_date_columns(read_price_quotes(spark, PRICE_QUOTES_CSV))
