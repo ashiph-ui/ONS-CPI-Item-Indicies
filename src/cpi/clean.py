@@ -13,3 +13,4 @@ def clean_quotes(df: DataFrame) -> DataFrame:
         & (F.col("PRICE") > 0)
         & (F.col("BASE_PRICE") > 0)
     )
+    
